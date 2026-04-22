@@ -9,4 +9,4 @@
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_ll_i2c.h:2225:25:LL_I2C_ReceiveData8	16	static
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_ll_i2c.h:2237:22:LL_I2C_TransmitData8	16	static
 ../Core/Src/bsp.c:10:6:BSP_I2C_WriteReg	24	static
-../Core/Src/bsp.c:35:9:BSP_I2C_ReadReg	32	static
+../Core/Src/bsp.c:43:9:BSP_I2C_ReadReg	32	static

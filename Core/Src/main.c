@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "bsp.h"
+#include "lsm303.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -43,6 +44,8 @@
 #define I2C_ERR 0x01
 #define SPI_ERR 0x02
 #define UART_ERR 0x03
+
+#define lsm303_addr 0x19U
 
 /* USER CODE END PD */
 
@@ -110,18 +113,12 @@ int main(void)
 
   // Note: The LSM303DLHC datasheet incorrectly lists 0x0F as reserved.
   // It is physically the WHO_AM_I register inherited from the LIS3DH silicon.
-  uint8_t accel_id = BSP_I2C_ReadReg(0x19, 0x0F);
+  LSM303_Accel_Data accel_data;
 
-  printf("Acceleration WHO_AM_I: 0x%02X\r\n", accel_id);
-
-  if(accel_id == 0x33){
-	  printf("Success: I2C id verify");
+  if(LSM303_Accel_Init(LSM303_ODR_100HZ, LSM303_SCALE_2g) != LSM303_OK){
+	  printf("Sensor Initialization Fail");
+	  system_status = I2C_ERR;
   }
-  else{
-	  printf("Fail: Invalid id");
-  }
-
-
 
   /* USER CODE END 2 */
 
@@ -143,6 +140,14 @@ int main(void)
 		  previous_tick = HAL_GetTick();
 		  HAL_GPIO_TogglePin(GPIOE, GPIO_PIN_6);
 	  }
+
+	  LSM303_Status_t status = LSM303_Accel_Read(&accel_data);
+
+	  if(status == LSM303_OK || status == LSM303_OVERRUN){
+		  printf("X: %.2f G | Y: %.2f G | Z: %.2f G\r\n", accel_data.x_g, accel_data.y_g, accel_data.z_g);
+	  }
+
+	  LL_mDelay(10); // Polling delay
   }
   /* USER CODE END 3 */
 }
